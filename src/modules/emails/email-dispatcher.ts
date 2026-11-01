@@ -1,6 +1,6 @@
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
-import { sendMail } from '../../config/mailer.js';
+import { sendMail, verifySmtp } from '../../config/mailer.js';
 import { guestRepository } from '../guests/guest.repository.js';
 import type { GuestRow } from '../guests/guest.repository.js';
 import { buildInviteUrl } from '../invitations/invitation.mapper.js';
@@ -76,8 +76,23 @@ class EmailDispatcher {
     await emailBatchRepository.markProcessing(batchId);
     logger.info({ batchId, invitationId: invitation.id }, 'Sending e-mail batch');
 
+    // A broken SMTP server must not cost one connection timeout per recipient.
+    try {
+      await verifySmtp();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      logger.warn({ batchId, err }, 'SMTP preflight failed; no invitations sent');
+      await guestRepository.failQueuedForBatch(batchId, `SMTP connection/login failed: ${message}`);
+      await emailBatchRepository.refreshCounts(batchId);
+      await emailBatchRepository.complete(batchId);
+      return;
+    }
+
     while (!this.stopping) {
-      const guests = await guestRepository.listQueuedForBatch(batchId, CHUNK_SIZE);
+      const guests = await guestRepository.listQueuedForBatch(
+        batchId,
+        Math.min(CHUNK_SIZE, env.EMAIL_SEND_CONCURRENCY * 2),
+      );
       if (guests.length === 0) break;
       await runWithConcurrency(guests, env.EMAIL_SEND_CONCURRENCY, (guest) =>
         this.sendToGuest(invitation, cover?.url ?? null, guest),

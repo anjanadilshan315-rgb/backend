@@ -276,3 +276,20 @@ The full flow (register → step form → submit → mark paid → Excel import 
 - **High e-mail volumes**: replace the in-process `EmailDispatcher` with BullMQ/Redis or SQS; the routes and services stay the same.
 - **Password reset by e-mail**: a token table plus two endpoints, reusing `config/mailer.ts`.
 - `legacy/nextjs-api/` holds the old Next.js API routes for reference. Delete it once the frontends use this API.
+
+### SMTP failures and connection speed
+
+The sender uses pooled connections and bounded parallel sending (`EMAIL_SEND_CONCURRENCY`, default 3). Each batch checks SMTP connectivity/authentication once before sending. If that fails, queued guests are marked failed together instead of waiting for a separate timeout for every guest. Smaller processing chunks keep batch progress up to date.
+
+IPv4-only connections are enabled by default to avoid `ENETUNREACH` on hosts with broken IPv6 routing. TLS still verifies the original SMTP hostname. Optional settings:
+
+```env
+SMTP_IPV4_ONLY=true
+SMTP_CONNECTION_TIMEOUT_MS=15000
+SMTP_GREETING_TIMEOUT_MS=10000
+SMTP_SOCKET_TIMEOUT_MS=30000
+```
+
+Run `npm run smtp:check` from `backend` to check DNS/TCP/TLS/login without sending mail. For Gmail, use `SMTP_HOST=smtp.gmail.com`, port `587` with `SMTP_SECURE=false` (STARTTLS), or port `465` with `SMTP_SECURE=true`, and a Gmail App Password for `SMTP_PASSWORD`. Never disable TLS certificate verification. Restart the backend after changing settings.
+
+If the check still times out, verify that the deployment provider/firewall allows outbound SMTP. IPv4 cannot fix a blocked port. Test delivery with a real recipient address: the sample workbook's `example.com` addresses are placeholders. A successful SMTP send means the server accepted the message, not guaranteed inbox delivery.

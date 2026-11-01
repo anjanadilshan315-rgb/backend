@@ -214,6 +214,14 @@ export const guestRepository = {
     );
   },
 
+  async failQueuedForBatch(batchId: number, error: string): Promise<void> {
+    await execute(
+      `UPDATE guests SET email_status = 'failed', email_error = ?
+        WHERE last_email_batch_id = ? AND email_status = 'queued'`,
+      [error.slice(0, 500), batchId],
+    );
+  },
+
   async markSent(guestId: number): Promise<void> {
     await execute(
       `UPDATE guests SET email_status = 'sent', email_error = NULL, email_sent_at = UTC_TIMESTAMP() WHERE id = ?`,

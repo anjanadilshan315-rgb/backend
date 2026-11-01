@@ -51,6 +51,13 @@ const envSchema = z.object({
   SMTP_SECURE: booleanString,
   SMTP_USER: optionalString,
   SMTP_PASSWORD: optionalString,
+  SMTP_IPV4_ONLY: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  SMTP_CONNECTION_TIMEOUT_MS: z.coerce.number().int().min(1000).default(15000),
+  SMTP_GREETING_TIMEOUT_MS: z.coerce.number().int().min(1000).default(10000),
+  SMTP_SOCKET_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
   MAIL_FROM: z.string().default('"Wedding Invitations" <no-reply@example.com>'),
   EMAIL_SEND_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(3),
 });

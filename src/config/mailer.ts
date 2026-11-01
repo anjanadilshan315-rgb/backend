@@ -1,7 +1,9 @@
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import type { Socket } from 'node:net';
 import { env, isProduction, isSmtpConfigured } from './env.js';
 import { logger } from './logger.js';
+import { connectSmtpIpv4 } from './smtp-socket.js';
 
 function createTransport(): Transporter {
   if (isSmtpConfigured) {
@@ -11,6 +13,21 @@ function createTransport(): Transporter {
       secure: env.SMTP_SECURE,
       pool: true,
       maxConnections: env.EMAIL_SEND_CONCURRENCY,
+      connectionTimeout: env.SMTP_CONNECTION_TIMEOUT_MS,
+      greetingTimeout: env.SMTP_GREETING_TIMEOUT_MS,
+      socketTimeout: env.SMTP_SOCKET_TIMEOUT_MS,
+      dnsTimeout: env.SMTP_CONNECTION_TIMEOUT_MS,
+      tls: { servername: env.SMTP_HOST },
+      getSocket: env.SMTP_IPV4_ONLY
+        ? (
+            _options: unknown,
+            callback: (error: Error | null, result?: { connection: Socket }) => void,
+          ) => {
+            void connectSmtpIpv4(env.SMTP_HOST!, env.SMTP_PORT, env.SMTP_CONNECTION_TIMEOUT_MS)
+              .then((connection) => callback(null, { connection }))
+              .catch((error: Error) => callback(error));
+          }
+        : undefined,
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined,
     });
   }
@@ -41,6 +58,10 @@ export async function sendMail(message: MailMessage): Promise<void> {
       'E-mail (not sent: SMTP not configured)',
     );
   }
+}
+
+export async function verifySmtp(): Promise<void> {
+  if (isSmtpConfigured) await mailer.verify();
 }
 
 export function closeMailer(): void {
