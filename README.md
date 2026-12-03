@@ -25,7 +25,7 @@ Express + TypeScript REST API for the wedding invitation platform. It serves two
 cd backend
 npm install
 cp .env.example .env          # then fill in DB_*, JWT_ACCESS_SECRET, Cloudinary, SMTP
-npm run db:schema             # creates the database named in DB_NAME (default `railway`; safe to re-run)
+npm run db:schema             # creates the database named in DB_NAME (default `wedora`; safe to re-run)
 npm run dev                   # http://localhost:5000/api/v1
 ```
 

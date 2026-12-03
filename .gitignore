@@ -4,5 +4,6 @@ coverage/
 logs/
 
 .env.*
+.env
 !.env.example
 *.log

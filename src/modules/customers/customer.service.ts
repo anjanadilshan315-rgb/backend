@@ -8,6 +8,7 @@ import { invitationRepository } from '../invitations/invitation.repository.js';
 import { toInvitationSummaryDto } from '../invitations/invitation.mapper.js';
 import { photoService } from '../invitations/photo.service.js';
 import { customerRepository } from './customer.repository.js';
+import { listCustomerStudios } from '../studios/studio.routes.js';
 import type { CustomerListRow, CustomerRow } from './customer.repository.js';
 import type {
   AdminUpdateCustomerInput,
@@ -118,7 +119,7 @@ export const customerService = {
   async getWithInvitations(id: number) {
     const row = await getRowOrThrow(id);
     const invitations = await invitationRepository.listForCustomer(id);
-    return { ...toCustomerDto(row), invitations: invitations.map(toInvitationSummaryDto) };
+    return { ...toCustomerDto(row), invitations: invitations.map(toInvitationSummaryDto), studioInvitations: await listCustomerStudios(id) };
   },
 
   async adminCreate(input: RegisterCustomerInput, staffId: number) {

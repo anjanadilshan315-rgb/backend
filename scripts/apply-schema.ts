@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 
 const schemaPath = fileURLToPath(new URL('../database/schema.sql', import.meta.url));
-const dbName = process.env.DB_NAME ?? 'railway';
+const dbName = process.env.DB_NAME ?? 'wedora';
 
 if (!/^\w+$/.test(dbName)) {
   console.error(`DB_NAME "${dbName}" may only contain letters, numbers and underscores.`);

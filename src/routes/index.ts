@@ -23,6 +23,7 @@ import {
 } from '../modules/messages/message.routes.js';
 import { permissionsRouter, staffRouter } from '../modules/staff/staff.routes.js';
 import { adminTemplateRouter, publicTemplateRouter } from '../modules/templates/template.routes.js';
+import { customerStudioRouter, studioRouter } from '../modules/studios/studio.routes.js';
 
 /**
  * API v1
@@ -57,6 +58,7 @@ apiRouter.use('/auth', customerAuthRouter);
 const customerRouter = Router();
 customerRouter.use(authenticateCustomer);
 customerRouter.use('/me', customerProfileRouter);
+customerRouter.use('/studios', customerStudioRouter);
 customerRouter.use('/invitations', customerInvitationRouter);
 apiRouter.use('/customer', customerRouter);
 
@@ -71,5 +73,6 @@ adminRouter.use('/permissions', permissionsRouter);
 adminRouter.use('/customers', customerAdminRouter);
 adminRouter.use('/invitations', adminInvitationRouter);
 adminRouter.use('/templates', adminTemplateRouter);
+adminRouter.use('/studios', studioRouter);
 adminRouter.use('/messages', adminMessageRouter);
 apiRouter.use('/admin', adminRouter);

@@ -51,6 +51,9 @@ export const refreshTokenRepository = {
   },
 
   async revokeAllForSubject(subjectType: SubjectType, subjectId: number): Promise<void> {
+    if (subjectType === 'customer') {
+      await execute('DELETE FROM studio_sessions WHERE user_id = ?', [subjectId]);
+    }
     await execute(
       `UPDATE refresh_tokens SET revoked_at = UTC_TIMESTAMP()
         WHERE subject_type = ? AND subject_id = ? AND revoked_at IS NULL`,

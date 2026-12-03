@@ -33,7 +33,7 @@ const envSchema = z.object({
   DB_PORT: z.coerce.number().int().positive().default(3306),
   DB_USER: z.string().default('root'),
   DB_PASSWORD: z.string().default(''),
-  DB_NAME: z.string().default('railway'),
+  DB_NAME: z.string().default('wedora'),
   DB_CONNECTION_LIMIT: z.coerce.number().int().positive().default(10),
 
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),

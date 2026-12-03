@@ -18,7 +18,8 @@
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.ts\"",
     "test": "vitest run",
     "db:schema": "tsx --env-file-if-exists=.env scripts/apply-schema.ts",
-    "seed:admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts"
+    "seed:admin": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "check:local": "node --env-file=.env scripts/check-local-workflows.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

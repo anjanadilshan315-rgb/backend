@@ -3,6 +3,7 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql
 import { env } from './env.js';
 
 export const pool: Pool = mysql.createPool({
+  // Large studio drafts/media require XAMPP max_allowed_packet=64M.
   host: env.DB_HOST,
   port: env.DB_PORT,
   user: env.DB_USER,

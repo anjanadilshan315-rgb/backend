@@ -9,6 +9,7 @@ import { emailBatchRepository } from '../emails/email-batch.repository.js';
 import { toAdminInvitationListDto } from '../invitations/invitation.mapper.js';
 import { invitationRepository } from '../invitations/invitation.repository.js';
 import { messageRepository } from '../messages/message.repository.js';
+import { studioStats } from '../studios/studio.routes.js';
 
 async function getStats() {
   const [customers, revenue, statusCounts, recentPending, unreadMessages, emailsSent] =
@@ -52,6 +53,7 @@ async function getStats() {
     unreadMessages,
     emailsSent,
     recentPendingSubmissions: recentPending.rows.map(toAdminInvitationListDto),
+    studios: await studioStats(),
   };
 }
 

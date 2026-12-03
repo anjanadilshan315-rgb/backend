@@ -116,7 +116,9 @@ export const photoService = {
     const gallery = await photoRepository.listByCategory(invitationId, 'gallery');
     const galleryIds = new Set(gallery.map((photo) => photo.id));
     const sameSet =
-      photoIds.length === galleryIds.size && photoIds.every((id) => galleryIds.has(id));
+      photoIds.length === galleryIds.size &&
+      new Set(photoIds).size === galleryIds.size &&
+      photoIds.every((id) => galleryIds.has(id));
     if (!sameSet) {
       throw AppError.badRequest(
         'photoIds must list every gallery photo exactly once',
